@@ -148,6 +148,9 @@ from mcpgateway.schemas import (
     A2AFetchCardResponse,
     A2AInvokeResponse,
     A2AJsonRpcResponse,
+    A2APushNotificationConfigDeleteResponse,
+    A2APushNotificationConfigListResponse,
+    A2APushNotificationConfigRead,
     A2APushNotificationConfigRequest,
     A2ACardRefreshRequest,
     A2ACardDecisionRequest,
@@ -156,7 +159,9 @@ from mcpgateway.schemas import (
     A2ACardVersionRead,
     A2APendingCardRead,
     A2AStoredCardRead,
+    A2ATaskListResponse,
     A2ATaskMessageRequest,
+    A2ATaskResponse,
     A2ATaskState,
     A2ATestErrorResponse,
     A2ATestRequest,
@@ -5916,7 +5921,7 @@ def _audit_a2a_card_decision(request: Request, user: Any, agent_id: str, result:
     )
 
 
-@a2a_router.get("/{agent_id}/tasks")
+@a2a_router.get("/{agent_id}/tasks", response_model=A2ATaskListResponse, response_model_exclude_unset=True)
 @require_permission("a2a.read")
 async def list_a2a_tasks(
     agent_id: str,
@@ -5952,7 +5957,7 @@ async def list_a2a_tasks(
     return {"tasks": [wire for wire, _, _ in page], "nextPageToken": next_token}
 
 
-@a2a_router.get("/{agent_id}/tasks/{task_id}")
+@a2a_router.get("/{agent_id}/tasks/{task_id}", response_model=A2ATaskResponse, response_model_exclude_unset=True)
 @require_permission("a2a.read")
 async def get_a2a_task(
     agent_id: str,
@@ -5984,7 +5989,7 @@ async def get_a2a_task(
     return task
 
 
-@a2a_router.post("/{agent_id}/tasks/{task_id}/cancel")
+@a2a_router.post("/{agent_id}/tasks/{task_id}/cancel", response_model=A2ATaskResponse, response_model_exclude_unset=True)
 @require_permission("a2a.invoke")
 async def cancel_a2a_task(
     agent_id: str,
@@ -6027,7 +6032,7 @@ async def _require_visible_a2a_task(service: A2AAgentService, db: Session, reque
         raise HTTPException(status_code=404, detail=f"Task '{task_id}' not found")
 
 
-@a2a_router.post("/{agent_id}/tasks/{task_id}/pushNotificationConfigs", status_code=201)
+@a2a_router.post("/{agent_id}/tasks/{task_id}/pushNotificationConfigs", status_code=201, response_model=A2APushNotificationConfigRead)
 @require_permission("a2a.update")
 async def create_a2a_push_config(
     agent_id: str,
@@ -6063,7 +6068,7 @@ async def create_a2a_push_config(
     return config
 
 
-@a2a_router.get("/{agent_id}/tasks/{task_id}/pushNotificationConfigs")
+@a2a_router.get("/{agent_id}/tasks/{task_id}/pushNotificationConfigs", response_model=A2APushNotificationConfigListResponse)
 @require_permission("a2a.read")
 async def list_a2a_push_configs(
     agent_id: str,
@@ -6089,7 +6094,7 @@ async def list_a2a_push_configs(
     return {"configs": service.list_push_configs(db, agent_id=agent_id, task_id=task_id)}
 
 
-@a2a_router.get("/{agent_id}/tasks/{task_id}/pushNotificationConfigs/{config_id}")
+@a2a_router.get("/{agent_id}/tasks/{task_id}/pushNotificationConfigs/{config_id}", response_model=A2APushNotificationConfigRead)
 @require_permission("a2a.read")
 async def get_a2a_push_config(
     agent_id: str,
@@ -6123,7 +6128,7 @@ async def get_a2a_push_config(
     return config
 
 
-@a2a_router.delete("/{agent_id}/tasks/{task_id}/pushNotificationConfigs/{config_id}")
+@a2a_router.delete("/{agent_id}/tasks/{task_id}/pushNotificationConfigs/{config_id}", response_model=A2APushNotificationConfigDeleteResponse)
 @require_permission("a2a.update")
 async def delete_a2a_push_config(
     agent_id: str,

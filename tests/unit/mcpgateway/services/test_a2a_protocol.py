@@ -14,6 +14,7 @@ import pytest
 
 # First-Party
 from mcpgateway.services.a2a_protocol import (
+    task_state_severity,
     _build_default_message,
     _normalize_message,
     _normalize_part,
@@ -1148,3 +1149,27 @@ async def test_prepare_pinned_a2a_invocation_wraps_validation_detail(monkeypatch
         await prepare_pinned_a2a_invocation(prepared)
 
     assert str(exc_info.value) == "Outbound A2A URL blocked by URL policy"
+
+
+class TestTaskStateSeverity:
+    """The one map from A2A task state to app status severity."""
+
+    @pytest.mark.parametrize(
+        ("state", "severity"),
+        [
+            ("completed", "success"),
+            ("failed", "error"),
+            ("rejected", "error"),
+            ("input-required", "warning"),
+            ("auth-required", "warning"),
+            ("submitted", "info"),
+            ("working", "info"),
+            ("canceled", "info"),
+            ("TASK_STATE_INPUT_REQUIRED", "warning"),
+            ("cancelled", "info"),
+            ("unknown-state", "info"),
+            (None, "info"),
+        ],
+    )
+    def test_maps_state(self, state, severity):
+        assert task_state_severity(state) == severity
