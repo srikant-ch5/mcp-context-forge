@@ -1158,7 +1158,7 @@ def require_admin_permission():
         >>> class DummyPS:
         ...     def __init__(self, db):
         ...         pass
-        ...     async def check_admin_permission(self, email, token_teams=None):
+        ...     async def check_admin_permission(self, user_email, token_teams=None, token_use=None):
         ...         return True
         >>> @require_admin_permission()
         ... async def demo(user=None):
